@@ -1,105 +1,125 @@
 <!DOCTYPE html>
-<html>
+<html lang="it">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="/">
-
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="description" content="Rege O Maria: la consacrazione a Gesù per Maria in 33 lezioni. Testi, video, preghiere e PDF, anche offline.">
-
-  <!-- iOS meta tags & icons -->
+  <meta name="theme-color" content="#607D8B">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Rege O Maria">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
   <link rel="icon" type="image/png" sizes="192x192" href="icons/Icon-192.png">
   <link rel="icon" type="image/png" sizes="48x48" href="favicon.png?v=2">
-
   <title>Rege O Maria</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; height: 100%; }
+    body { background: #FAF6ED; }
+    #boot {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; background: #FAF6ED; color: #1A2A3A;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      transition: opacity .4s ease;
+    }
+    #boot.via { opacity: 0; pointer-events: none; }
+    #boot img {
+      width: 96px; height: 96px; border-radius: 22px;
+      box-shadow: 0 10px 26px rgba(26, 42, 58, .18);
+      margin-bottom: 6px;
+    }
+    #boot .nome {
+      font-size: 21px; letter-spacing: .04em; color: #1A2A3A;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    #boot .spinner {
+      width: 30px; height: 30px; margin-top: 4px;
+      border: 3px solid rgba(26, 42, 58, .15);
+      border-top-color: #D4A853; border-radius: 50%;
+      animation: giro .9s linear infinite;
+    }
+    @keyframes giro { to { transform: rotate(360deg); } }
+    #boot .bar {
+      width: 168px; height: 3px; border-radius: 2px;
+      background: rgba(26, 42, 58, .12); overflow: hidden;
+    }
+    #boot .bar span {
+      display: block; width: 40%; height: 100%; border-radius: 2px;
+      background: #D4A853; animation: passa 1.3s ease-in-out infinite;
+    }
+    @keyframes passa {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(360%); }
+    }
+    #boot .msg { font-size: 13px; color: #6B6B6B; min-height: 18px; }
+  </style>
 </head>
 <body>
-  <!-- This script installs service_worker.js to provide PWA functionality to
-       application. For more information, see:
-       https://developers.google.com/web/fundamentals/primers/service-workers -->
+  <div id="boot">
+    <img src="icons/Icon-192.png" alt="Rege O Maria">
+    <div class="nome">Rege O Maria</div>
+    <div class="spinner"></div>
+    <div class="bar"><span></span></div>
+    <div class="msg" id="boot-msg">Preparo l'app&#8230;</div>
+  </div>
+
   <script>
-    const serviceWorkerVersion = "4082666736" /* Flutter's service worker is deprecated and will be removed in a future Flutter release. */;
-    var scriptLoaded = false;
-    function loadMainDartJs() {
-      if (scriptLoaded) {
-        return;
-      }
-      scriptLoaded = true;
-      var scriptTag = document.createElement('script');
-      scriptTag.src = 'main.dart.js';
-      scriptTag.type = 'application/javascript';
-      document.body.append(scriptTag);
+    var boot = document.getElementById('boot');
+    var bootMsg = document.getElementById('boot-msg');
+    var inizio = Date.now();
+
+    function togliCaricamento() {
+      if (!boot || boot.classList.contains('via')) return;
+      boot.classList.add('via');
+      setTimeout(function () { if (boot.parentNode) boot.parentNode.removeChild(boot); }, 500);
     }
+
+    // L'app segnala il primo fotogramma: si toglie la schermata di attesa.
+    window.addEventListener('flutter-first-frame', togliCaricamento);
+
+    // Rete di sicurezza: se l'evento non arrivasse ma la tela c'e', si toglie lo stesso.
+    var sorveglia = setInterval(function () {
+      if (document.querySelector('flt-glass-pane, flutter-view') &&
+          document.querySelector('canvas')) {
+        clearInterval(sorveglia);
+        setTimeout(togliCaricamento, 400);
+      }
+    }, 400);
+
+    setInterval(function () {
+      var s = Math.round((Date.now() - inizio) / 1000);
+      if (s >= 3 && s < 8) {
+        bootMsg.textContent = 'Scarico i contenuti… (' + s + ' s)';
+      } else if (s >= 8 && s < 20) {
+        bootMsg.textContent = 'Primo caricamento, ancora qualche secondo… (' + s + ' s)';
+      } else if (s >= 20) {
+        bootMsg.textContent = 'Sta ancora caricando… (' + s + ' s)';
+      }
+    }, 1000);
+
+    function avviaApp() {
+      var tag = document.createElement('script');
+      tag.src = 'main.dart.js';
+      tag.type = 'application/javascript';
+      document.body.append(tag);
+    }
+    window.avviaApp = avviaApp;
 
     if ('serviceWorker' in navigator) {
-      // Service workers are supported. Use them.
+      // Il service worker serve per l'uso offline: si registra in sottofondo,
+      // senza bloccare l'avvio (prima l'app aspettava fino a 4 secondi).
       window.addEventListener('load', function () {
-        // Wait for registration to finish before dropping the <script> tag.
-        // Otherwise, the browser will load the script multiple times,
-        // potentially different versions.
-        var serviceWorkerUrl = 'flutter_service_worker.js?v=' + serviceWorkerVersion;
-        navigator.serviceWorker.register(serviceWorkerUrl)
-          .then((reg) => {
-            function waitForActivation(serviceWorker) {
-              serviceWorker.addEventListener('statechange', () => {
-                if (serviceWorker.state == 'activated') {
-                  console.log('Installed new service worker.');
-                  loadMainDartJs();
-                }
-              });
-            }
-            if (!reg.active && (reg.installing || reg.waiting)) {
-              // No active web worker and we have installed or are installing
-              // one for the first time. Simply wait for it to activate.
-              waitForActivation(reg.installing || reg.waiting);
-            } else if (!reg.active.scriptURL.endsWith(serviceWorkerVersion)) {
-              // When the app updates the serviceWorkerVersion changes, so we
-              // need to ask the service worker to update.
-              console.log('New service worker available.');
-              reg.update();
-              waitForActivation(reg.installing);
-            } else {
-              // Existing service worker is still good.
-              console.log('Loading app from service worker.');
-              loadMainDartJs();
-            }
-          });
-
-        // If service worker doesn't succeed in a reasonable amount of time,
-        // fallback to plaint <script> tag.
-        setTimeout(() => {
-          if (!scriptLoaded) {
-            console.warn(
-              'Failed to load app from service worker. Falling back to plain <script> tag.',
-            );
-            loadMainDartJs();
-          }
-        }, 4000);
+        navigator.serviceWorker
+          .register('flutter_service_worker.js', { updateViaCache: 'none' })
+          .then(function (reg) { reg.update(); })
+          .catch(function () {});
       });
-    } else {
-      // Service workers not supported. Just drop the <script> tag.
-      loadMainDartJs();
     }
+    avviaApp();
   </script>
 </body>
 </html>
