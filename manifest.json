@@ -1,11 +1,11 @@
 {
-    "name": "Rege o Maria",
-    "short_name": "Rege o Maria",
+    "name": "Rege O Maria",
+    "short_name": "Rege O Maria",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "Rege o Maria Web App",
+    "description": "La consacrazione a Gesù per Maria in 33 lezioni",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
